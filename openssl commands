@@ -1,0 +1,21 @@
+# Generate privat key for root CA with key size 2048
+openssl genrsa -out myrootca.key 2048
+
+# Use root CA private key, generate root CA certificate with validity period 356 days
+openssl req -x509 -new -nodes -key myrootca.key -sha256 -days 365 -out myrootca.crt
+
+# Generate private key for server ssl certificate
+openssl req -newkey rsa:2048 -nodes -sha256 -keyout myserver.key -out myserver.csr -config server_csr.conf
+
+# Generate and sign server ssl certificate with root CA
+openssl x509 -req -in myserver.csr -CA myrootca.crt -CAkey myrootca.key \
+-CAcreateserial -out myserver.crt -days 365 -sha256 \
+-extfile server_csr.conf -extensions req_ext
+
+# Generate private key for client ssl certificate
+openssl req -newkey rsa:2048 -nodes -sha256 -keyout myclient.key -out myclient.csr -config client_csr.conf
+
+# Generate and sign client ssl certificate with root CA
+openssl x509 -req -in myclient.csr -CA myrootca.crt -CAkey myrootca.key \
+-CAcreateserial -out myclient.crt -days 365 -sha256 \
+-extfile client_csr.conf -extensions req_ext
